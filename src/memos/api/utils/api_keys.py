@@ -10,6 +10,8 @@ import secrets
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from memos.utils import get_now
+
 
 @dataclass
 class APIKey:
@@ -107,7 +109,7 @@ def create_api_key_in_db(
 
     expires_at = None
     if expires_in_days:
-        expires_at = datetime.utcnow() + timedelta(days=expires_in_days)
+        expires_at = get_now() + timedelta(days=expires_in_days)
 
     with conn.cursor() as cur:
         cur.execute(

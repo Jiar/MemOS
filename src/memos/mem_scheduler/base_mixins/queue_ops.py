@@ -4,7 +4,7 @@ import multiprocessing
 import time
 
 from contextlib import suppress
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from memos.context.context import (
@@ -21,6 +21,7 @@ from memos.mem_scheduler.schemas.task_schemas import TaskPriorityLevel
 from memos.mem_scheduler.utils.db_utils import get_utc_now
 from memos.mem_scheduler.utils.misc_utils import group_messages_by_user_and_mem_cube
 from memos.mem_scheduler.utils.monitor_event_utils import emit_monitor_event, to_iso
+from memos.utils import ensure_configured_timezone, get_configured_timezone
 
 
 logger = get_logger(__name__)
@@ -110,7 +111,7 @@ class BaseSchedulerQueueMixin:
                     elif hasattr(enqueue_ts_obj, "timestamp"):
                         dt = enqueue_ts_obj
                         if dt.tzinfo is None:
-                            dt = dt.replace(tzinfo=timezone.utc)
+                            dt = ensure_configured_timezone(dt)
                         enqueue_epoch = dt.timestamp()
 
                     queue_wait_ms = None
@@ -123,7 +124,9 @@ class BaseSchedulerQueueMixin:
                         m,
                         {
                             "enqueue_ts": to_iso(enqueue_ts_obj),
-                            "dequeue_ts": datetime.fromtimestamp(now, tz=timezone.utc).isoformat(),
+                            "dequeue_ts": datetime.fromtimestamp(
+                                now, tz=get_configured_timezone()
+                            ).isoformat(),
                             "queue_wait_ms": queue_wait_ms,
                             "event_duration_ms": queue_wait_ms,
                             "total_duration_ms": queue_wait_ms,
@@ -184,7 +187,7 @@ class BaseSchedulerQueueMixin:
                             elif hasattr(enqueue_ts_obj, "timestamp"):
                                 dt = enqueue_ts_obj
                                 if dt.tzinfo is None:
-                                    dt = dt.replace(tzinfo=timezone.utc)
+                                    dt = ensure_configured_timezone(dt)
                                 enqueue_epoch = dt.timestamp()
 
                             queue_wait_ms = None
@@ -198,7 +201,7 @@ class BaseSchedulerQueueMixin:
                                 {
                                     "enqueue_ts": to_iso(enqueue_ts_obj),
                                     "dequeue_ts": datetime.fromtimestamp(
-                                        now, tz=timezone.utc
+                                        now, tz=get_configured_timezone()
                                     ).isoformat(),
                                     "queue_wait_ms": queue_wait_ms,
                                     "event_duration_ms": queue_wait_ms,

@@ -3,7 +3,6 @@ import uuid
 
 from abc import ABC, abstractmethod
 from concurrent.futures import as_completed
-from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from memos.context.context import ContextThreadPoolExecutor
@@ -23,6 +22,7 @@ from memos.templates.prefer_complete_prompt import (
     NAIVE_IMPLICIT_PREFERENCE_EXTRACT_PROMPT_ZH,
 )
 from memos.types import MessageList
+from memos.utils import utc_now_iso
 
 
 if TYPE_CHECKING:
@@ -56,7 +56,7 @@ class NaiveExtractor(BaseExtractor):
         basic_info = {
             "dialog_id": str(uuid.uuid4()),
             "original_text": convert_messages_to_string(qa_pair),
-            "created_at": datetime.now().isoformat(),
+            "created_at": utc_now_iso(),
         }
 
         return basic_info

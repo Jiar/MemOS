@@ -5,7 +5,6 @@ import threading
 import time
 
 from contextlib import contextmanager
-from datetime import datetime
 from typing import Any, Literal
 
 import numpy as np
@@ -14,7 +13,7 @@ from memos.configs.graph_db import PolarDBGraphDBConfig
 from memos.dependency import require_python_package
 from memos.graph_dbs.base import BaseGraphDB
 from memos.log import get_logger
-from memos.utils import timed
+from memos.utils import timed, utc_now_iso
 
 
 logger = get_logger(__name__)
@@ -34,7 +33,7 @@ def _prepare_node_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
     - Fill `created_at` and `updated_at` if missing (in ISO 8601 format).
     - Convert embedding to list of float if present.
     """
-    now = datetime.utcnow().isoformat()
+    now = utc_now_iso()
 
     # Fill timestamps if missing
     metadata.setdefault("created_at", now)
@@ -3056,8 +3055,8 @@ class PolarDBGraphDB(BaseGraphDB):
         metadata = _prepare_node_metadata(metadata)
 
         # Merge node and set metadata
-        created_at = metadata.pop("created_at", datetime.utcnow().isoformat())
-        updated_at = metadata.pop("updated_at", datetime.utcnow().isoformat())
+        created_at = metadata.pop("created_at", utc_now_iso())
+        updated_at = metadata.pop("updated_at", utc_now_iso())
 
         # Prepare properties
         properties = {
@@ -3184,8 +3183,8 @@ class PolarDBGraphDB(BaseGraphDB):
 
                 metadata = _prepare_node_metadata(metadata)
 
-                created_at = metadata.pop("created_at", datetime.utcnow().isoformat())
-                updated_at = metadata.pop("updated_at", datetime.utcnow().isoformat())
+                created_at = metadata.pop("created_at", utc_now_iso())
+                updated_at = metadata.pop("updated_at", utc_now_iso())
 
                 properties = {
                     "id": id,
@@ -5114,7 +5113,7 @@ class PolarDBGraphDB(BaseGraphDB):
                     )
                     where_clause = f"{user_name_condition} AND {delete_time_empty_condition} AND {delete_record_id_empty_condition}"
 
-                    current_time = datetime.utcnow().isoformat()
+                    current_time = utc_now_iso()
                     update_query = f"""
                         UPDATE "{self.db_name}_graph"."Memory"
                         SET properties = (

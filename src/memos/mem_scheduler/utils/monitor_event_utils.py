@@ -2,19 +2,20 @@ import json
 import os
 import socket
 
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any
 
 from memos.log import get_logger
 from memos.mem_scheduler.schemas.message_schemas import ScheduleMessageItem
+from memos.utils import ensure_configured_timezone, get_configured_timezone, get_now
 
 
 logger = get_logger(__name__)
 
 
 def _iso_ts_now() -> str:
-    """Return current UTC timestamp in ISO format with milliseconds."""
-    return datetime.now(timezone.utc).isoformat()
+    """Return the current timestamp in ISO format with milliseconds."""
+    return get_now().isoformat()
 
 
 def to_iso(ts) -> str | None:
@@ -22,12 +23,9 @@ def to_iso(ts) -> str | None:
     if ts is None:
         return None
     if isinstance(ts, datetime):
-        dt = ts
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt.isoformat()
+        return ensure_configured_timezone(ts).isoformat()
     try:
-        return datetime.fromtimestamp(float(ts), tz=timezone.utc).isoformat()
+        return datetime.fromtimestamp(float(ts), tz=get_configured_timezone()).isoformat()
     except Exception:
         return None
 

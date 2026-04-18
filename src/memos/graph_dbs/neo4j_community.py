@@ -1,7 +1,6 @@
 import json
 import re
 
-from datetime import datetime
 from typing import Any
 
 from memos.configs.graph_db import Neo4jGraphDBConfig
@@ -12,6 +11,7 @@ from memos.graph_dbs.neo4j import (
     _sanitize_neo4j_metadata,
 )
 from memos.log import get_logger
+from memos.utils import utc_now_iso
 from memos.vec_dbs.factory import VecDBFactory
 from memos.vec_dbs.item import VecDBItem
 
@@ -1346,7 +1346,7 @@ class Neo4jCommunityGraphDB(Neo4jGraphDB):
                     logger.info(f"[delete_node_by_mem_cube_id] Hard deleted {deleted_count} nodes")
                     return deleted_count
                 else:
-                    current_time = datetime.utcnow().isoformat()
+                    current_time = utc_now_iso()
 
                     query = """
                         MATCH (n:Memory)

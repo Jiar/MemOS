@@ -40,6 +40,7 @@ from memos.mem_scheduler.schemas.task_schemas import (
     ANSWER_TASK_LABEL,
     QUERY_TASK_LABEL,
 )
+from memos.utils import get_now
 from memos.templates.cloud_service_prompt import get_cloud_chat_prompt
 from memos.templates.mos_prompts import (
     FURTHER_SUGGESTION_PROMPT,
@@ -1309,7 +1310,7 @@ class ChatHandler(BaseHandler):
                 mem_cube_id=mem_cube_id,
                 label=label,
                 content=query,
-                timestamp=datetime.utcnow(),
+                timestamp=get_now(),
             )
             self.mem_scheduler.submit_messages(messages=[message_item])
             self.logger.info(f"Sent message to scheduler with label: {label}")

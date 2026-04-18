@@ -4,7 +4,7 @@ import time
 
 from collections import defaultdict
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any
 
 from memos.context.context import (
@@ -27,6 +27,7 @@ from memos.mem_scheduler.task_schedule_modules.task_queue import ScheduleTaskQue
 from memos.mem_scheduler.utils.misc_utils import group_messages_by_user_and_mem_cube, is_cloud_env
 from memos.mem_scheduler.utils.monitor_event_utils import emit_monitor_event, to_iso
 from memos.mem_scheduler.utils.status_tracker import TaskStatusTracker
+from memos.utils import ensure_configured_timezone, get_configured_timezone
 
 
 logger = get_logger(__name__)
@@ -130,7 +131,9 @@ class SchedulerDispatcher(BaseSchedulerModule):
 
         def wrapped_handler(messages: list[ScheduleMessageItem]):
             start_time = time.time()
-            start_iso = datetime.fromtimestamp(start_time, tz=timezone.utc).isoformat()
+            start_iso = datetime.fromtimestamp(
+                start_time, tz=get_configured_timezone()
+            ).isoformat()
             if self.status_tracker:
                 for msg in messages:
                     self.status_tracker.task_started(task_id=msg.item_id, user_id=msg.user_id)
@@ -158,8 +161,7 @@ class SchedulerDispatcher(BaseSchedulerModule):
                 elif hasattr(enq_ts, "timestamp"):
                     dt = enq_ts
                     if dt.tzinfo is None:
-                        # treat naive as UTC to neutralize +8h skew
-                        dt = dt.replace(tzinfo=timezone.utc)
+                        dt = ensure_configured_timezone(dt)
                     enq_epoch = dt.timestamp()
                 else:
                     # fallback: treat as "just now"
@@ -181,7 +183,7 @@ class SchedulerDispatcher(BaseSchedulerModule):
                         "start_delay_ms": start_delay_ms,
                         "enqueue_ts": to_iso(enq_ts),
                         "dequeue_ts": to_iso(
-                            datetime.fromtimestamp(dequeue_ts, tz=timezone.utc)
+                            datetime.fromtimestamp(dequeue_ts, tz=get_configured_timezone())
                             if isinstance(dequeue_ts, int | float)
                             else None
                         ),
@@ -210,7 +212,7 @@ class SchedulerDispatcher(BaseSchedulerModule):
                         "status": "ok",
                         "start_ts": start_iso,
                         "finish_ts": datetime.fromtimestamp(
-                            finish_time, tz=timezone.utc
+                            finish_time, tz=get_configured_timezone()
                         ).isoformat(),
                         "exec_duration_ms": duration * 1000,
                         "event_duration_ms": duration * 1000,
@@ -246,7 +248,7 @@ class SchedulerDispatcher(BaseSchedulerModule):
                         "status": "fail",
                         "start_ts": start_iso,
                         "finish_ts": datetime.fromtimestamp(
-                            finish_time, tz=timezone.utc
+                            finish_time, tz=get_configured_timezone()
                         ).isoformat(),
                         "exec_duration_ms": (finish_time - start_time) * 1000,
                         "event_duration_ms": (finish_time - start_time) * 1000,
@@ -581,7 +583,7 @@ class SchedulerDispatcher(BaseSchedulerModule):
             elif hasattr(enqueue_ts, "timestamp"):
                 dt = enqueue_ts
                 if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=timezone.utc)
+                    dt = ensure_configured_timezone(dt)
                 enq_epoch = dt.timestamp()
 
             if enq_epoch is None:

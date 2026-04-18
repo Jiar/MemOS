@@ -10,7 +10,7 @@ import time
 import traceback
 
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any
 
 from fastapi import HTTPException
@@ -30,6 +30,7 @@ from memos.log import get_logger
 from memos.mem_scheduler.base_scheduler import BaseScheduler
 from memos.mem_scheduler.optimized_scheduler import OptimizedScheduler
 from memos.mem_scheduler.utils.status_tracker import TaskStatusTracker
+from memos.utils import get_now
 
 
 logger = get_logger(__name__)
@@ -78,7 +79,7 @@ def handle_scheduler_allstatus(
             return None
 
         counter = Counter()
-        now = datetime.now(timezone.utc).timestamp()
+        now = get_now().timestamp()
 
         # Scan task_meta keys, then hscan each hash in batches
         cursor: int | str = 0

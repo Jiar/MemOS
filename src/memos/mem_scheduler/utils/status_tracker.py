@@ -1,10 +1,11 @@
 # src/memos/mem_scheduler/utils/status_tracker.py
 import json
 
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from memos.dependency import require_python_package
+from memos.utils import get_now
 
 
 if TYPE_CHECKING:
@@ -52,7 +53,7 @@ class TaskStatusTracker:
             "status": "waiting",
             "task_type": task_type,
             "mem_cube_id": mem_cube_id,
-            "submitted_at": datetime.now(timezone.utc).isoformat(),
+            "submitted_at": get_now().isoformat(),
         }
 
         # Add business_task_id to payload if provided
@@ -76,12 +77,12 @@ class TaskStatusTracker:
             # 容错处理: 如果任务不存在, 也创建一个
             payload = {
                 "status": "in_progress",
-                "started_at": datetime.now(timezone.utc).isoformat(),
+                "started_at": get_now().isoformat(),
             }
         else:
             payload = json.loads(existing_data_json)
             payload["status"] = "in_progress"
-            payload["started_at"] = datetime.now(timezone.utc).isoformat()
+            payload["started_at"] = get_now().isoformat()
         self.redis.hset(key, task_id, json.dumps(payload))
         self.redis.expire(key, timedelta(days=7))
 
@@ -95,7 +96,7 @@ class TaskStatusTracker:
             return
         payload = json.loads(existing_data_json)
         payload["status"] = "completed"
-        payload["completed_at"] = datetime.now(timezone.utc).isoformat()
+        payload["completed_at"] = get_now().isoformat()
         # 设置该任务条目的过期时间, 例如 24 小时
         # 注意: Redis Hash 不能为单个 field 设置 TTL, 这里我们可以 通过后台任务清理或在获取时判断时间戳
         # 简单起见, 我们暂时依赖一个后台清理任务
@@ -112,13 +113,13 @@ class TaskStatusTracker:
             payload = {
                 "status": "failed",
                 "error": error_message,
-                "failed_at": datetime.now(timezone.utc).isoformat(),
+                "failed_at": get_now().isoformat(),
             }
         else:
             payload = json.loads(existing_data_json)
             payload["status"] = "failed"
             payload["error"] = error_message
-            payload["failed_at"] = datetime.now(timezone.utc).isoformat()
+            payload["failed_at"] = get_now().isoformat()
         self.redis.hset(key, task_id, json.dumps(payload))
         self.redis.expire(key, timedelta(days=7))
 

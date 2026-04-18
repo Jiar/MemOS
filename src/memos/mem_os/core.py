@@ -2,7 +2,7 @@ import json
 import os
 import time
 
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from threading import Lock
 from typing import Any, Literal
@@ -30,6 +30,7 @@ from memos.memories.textual.item import TextualMemoryItem, TextualMemoryMetadata
 from memos.memos_tools.thread_safe_dict_segment import OptimizedThreadSafeDict
 from memos.templates.mos_prompts import QUERY_REWRITING_PROMPT
 from memos.types import ChatHistory, MessageList, MOSSearchResult
+from memos.utils import get_now
 
 
 logger = get_logger(__name__)
@@ -192,7 +193,7 @@ class MOSCore:
         self.chat_history_manager[user_id] = ChatHistory(
             user_id=user_id if user_id is not None else self.user_id,
             session_id=session_id if session_id is not None else self.session_id,
-            created_at=datetime.now(timezone.utc),
+            created_at=get_now(),
             total_messages=0,
             chat_history=[],
         )
@@ -285,7 +286,7 @@ class MOSCore:
                         mem_cube_id=mem_cube_id,
                         label=QUERY_TASK_LABEL,
                         content=query,
-                        timestamp=datetime.utcnow(),
+                        timestamp=get_now(),
                     )
                     self.mem_scheduler.submit_messages(messages=[message_item])
 
@@ -345,7 +346,7 @@ class MOSCore:
                     mem_cube_id=mem_cube_id,
                     label=ANSWER_TASK_LABEL,
                     content=response,
-                    timestamp=datetime.utcnow(),
+                    timestamp=get_now(),
                 )
                 self.mem_scheduler.submit_messages(messages=[message_item])
 
@@ -775,7 +776,7 @@ class MOSCore:
                                 mem_cube_id=mem_cube_id,
                                 label=MEM_READ_TASK_LABEL,
                                 content=json.dumps(mem_ids),
-                                timestamp=datetime.utcnow(),
+                                timestamp=get_now(),
                                 task_id=task_id,
                             )
                             self.mem_scheduler.submit_messages(messages=[message_item])
@@ -785,7 +786,7 @@ class MOSCore:
                                 mem_cube_id=mem_cube_id,
                                 label=ADD_TASK_LABEL,
                                 content=json.dumps(mem_ids),
-                                timestamp=datetime.utcnow(),
+                                timestamp=get_now(),
                                 task_id=task_id,
                             )
                             logger.info(
@@ -824,7 +825,7 @@ class MOSCore:
                         mem_cube_id=mem_cube_id,
                         label=PREF_ADD_TASK_LABEL,
                         content=json.dumps(messages_list),
-                        timestamp=datetime.utcnow(),
+                        timestamp=get_now(),
                     )
                     self.mem_scheduler.submit_messages(messages=[message_item])
 
@@ -878,7 +879,7 @@ class MOSCore:
                             mem_cube_id=mem_cube_id,
                             label=MEM_READ_TASK_LABEL,
                             content=json.dumps(mem_ids),
-                            timestamp=datetime.utcnow(),
+                            timestamp=get_now(),
                         )
                         self.mem_scheduler.submit_messages(messages=[message_item])
                     else:
@@ -887,7 +888,7 @@ class MOSCore:
                             mem_cube_id=mem_cube_id,
                             label=ADD_TASK_LABEL,
                             content=json.dumps(mem_ids),
-                            timestamp=datetime.utcnow(),
+                            timestamp=get_now(),
                         )
                         self.mem_scheduler.submit_messages(messages=[message_item])
 
@@ -916,7 +917,7 @@ class MOSCore:
                     mem_cube_id=mem_cube_id,
                     label=ADD_TASK_LABEL,
                     content=json.dumps(mem_ids),
-                    timestamp=datetime.utcnow(),
+                    timestamp=get_now(),
                 )
                 self.mem_scheduler.submit_messages(messages=[message_item])
 

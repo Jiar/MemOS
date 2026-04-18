@@ -6,7 +6,6 @@ import uuid
 import zipfile
 
 from concurrent.futures import as_completed
-from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -40,7 +39,7 @@ from memos.templates.skill_mem_prompt import (
     TOOL_GENERATION_PROMPT,
 )
 from memos.types import MessageList
-from memos.utils import timed
+from memos.utils import timed, utc_now_iso
 
 
 load_dotenv()
@@ -933,8 +932,8 @@ def create_skill_memory_item(
         usage=[],
         background="",
         confidence=0.99,
-        created_at=datetime.now().isoformat(),
-        updated_at=datetime.now().isoformat(),
+        created_at=utc_now_iso(),
+        updated_at=utc_now_iso(),
         type="skills",
         info=info_,
         embedding=embedder.embed([memory_content])[0] if embedder else None,

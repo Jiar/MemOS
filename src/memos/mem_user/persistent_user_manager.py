@@ -14,6 +14,7 @@ from sqlalchemy import Column, String, Text
 from memos.configs.mem_os import MOSConfig
 from memos.log import get_logger
 from memos.mem_user.user_manager import Base, UserManager
+from memos.utils import utc_now_iso
 
 
 logger = get_logger(__name__)
@@ -92,9 +93,7 @@ class PersistentUserManager(UserManager):
             config_dict = config.model_dump(mode="json")
             config_json = json.dumps(config_dict, indent=2)
 
-            from datetime import datetime
-
-            now = datetime.now().isoformat()
+            now = utc_now_iso()
 
             # Check if config already exists
             existing_config = (

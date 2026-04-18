@@ -31,7 +31,7 @@ from memos.types.general_types import (
     SearchMode,
     UserContext,
 )
-from memos.utils import timed
+from memos.utils import get_now, timed
 
 
 logger = get_logger(__name__)
@@ -147,7 +147,7 @@ class SingleCubeView(MemCubeView):
                     mem_cube=self.naive_mem_cube,
                     label=MEM_FEEDBACK_TASK_LABEL,
                     content=feedback_req_str,
-                    timestamp=datetime.utcnow(),
+                    timestamp=get_now(),
                 )
                 # Use scheduler submission to ensure tracking and metrics
                 self.mem_scheduler.submit_messages(messages=[message_item_feedback])
@@ -527,7 +527,7 @@ class SingleCubeView(MemCubeView):
                     mem_cube=self.naive_mem_cube,
                     label=MEM_READ_TASK_LABEL,
                     content=json.dumps(mem_ids),
-                    timestamp=datetime.utcnow(),
+                    timestamp=get_now(),
                     user_name=self.cube_id,
                     info=add_req.info,
                     chat_history=add_req.chat_history,
@@ -551,7 +551,7 @@ class SingleCubeView(MemCubeView):
                 mem_cube=self.naive_mem_cube,
                 label=ADD_TASK_LABEL,
                 content=json.dumps(mem_ids),
-                timestamp=datetime.utcnow(),
+                timestamp=get_now(),
                 user_name=self.cube_id,
             )
             self.mem_scheduler.submit_messages(messages=[message_item_add])

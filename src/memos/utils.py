@@ -1,11 +1,44 @@
 import functools
+import os
 import time
 import traceback
+
+from datetime import datetime, tzinfo
+from functools import lru_cache
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from memos.log import get_logger
 
 
 logger = get_logger(__name__)
+
+
+@lru_cache(maxsize=1)
+def get_configured_timezone() -> tzinfo:
+    """Return the timezone configured by the TZ environment variable."""
+    tz_name = os.getenv("TZ", "UTC").strip() or "UTC"
+    try:
+        return ZoneInfo(tz_name)
+    except ZoneInfoNotFoundError:
+        logger.warning("Invalid TZ=%r, falling back to UTC", tz_name)
+        return ZoneInfo("UTC")
+
+
+def get_now() -> datetime:
+    """Return the current time using the configured timezone."""
+    return datetime.now(get_configured_timezone())
+
+
+def ensure_configured_timezone(dt: datetime) -> datetime:
+    """Attach the configured timezone to naive datetimes."""
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=get_configured_timezone())
+    return dt
+
+
+def utc_now_iso() -> str:
+    """Return the current time in the configured timezone as an ISO 8601 string."""
+    return get_now().isoformat()
 
 
 def timed_with_status(

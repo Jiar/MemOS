@@ -3,7 +3,6 @@ import traceback
 import uuid
 
 from concurrent.futures import as_completed
-from datetime import datetime
 
 from memos.context.context import ContextThreadPoolExecutor
 from memos.embedders.factory import OllamaEmbedder
@@ -15,6 +14,7 @@ from memos.memories.textual.tree_text_memory.organize.reorganizer import (
     GraphStructureReorganizer,
     QueueMessage,
 )
+from memos.utils import utc_now_iso
 
 
 logger = get_logger(__name__)
@@ -169,7 +169,7 @@ class MemoryManager:
                 working_metadata = memory.metadata.model_copy(
                     update={"memory_type": "WorkingMemory"}
                 ).model_dump(exclude_none=True)
-                working_metadata["updated_at"] = datetime.now().isoformat()
+                working_metadata["updated_at"] = utc_now_iso()
                 working_nodes.append(
                     {
                         "id": working_id,
@@ -190,7 +190,7 @@ class MemoryManager:
                     memory.id if hasattr(memory, "id") else memory.id or str(uuid.uuid4())
                 )
                 metadata_dict = memory.metadata.model_dump(exclude_none=True)
-                metadata_dict["updated_at"] = datetime.now().isoformat()
+                metadata_dict["updated_at"] = utc_now_iso()
 
                 # Add working_binding for fast mode
                 tags = metadata_dict.get("tags") or []
@@ -375,7 +375,7 @@ class MemoryManager:
         metadata = memory.metadata.model_copy(update={"memory_type": memory_type}).model_dump(
             exclude_none=True
         )
-        metadata["updated_at"] = datetime.now().isoformat()
+        metadata["updated_at"] = utc_now_iso()
         node_id = forced_id or str(uuid.uuid4())
         working_memory = TextualMemoryItem(id=node_id, memory=memory.memory, metadata=metadata)
         # Insert node into graph

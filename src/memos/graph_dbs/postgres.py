@@ -14,13 +14,13 @@ import re
 import time
 
 from contextlib import suppress
-from datetime import datetime
 from typing import Any, Literal
 
 from memos.configs.graph_db import PostgresGraphDBConfig
 from memos.dependency import require_python_package
 from memos.graph_dbs.base import BaseGraphDB
 from memos.log import get_logger
+from memos.utils import utc_now_iso
 
 
 logger = get_logger(__name__)
@@ -28,7 +28,7 @@ logger = get_logger(__name__)
 
 def _prepare_node_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
     """Ensure metadata has proper datetime fields and normalized types."""
-    now = datetime.utcnow().isoformat()
+    now = utc_now_iso()
     metadata.setdefault("created_at", now)
     metadata.setdefault("updated_at", now)
 
@@ -251,8 +251,8 @@ class PostgresGraphDB(BaseGraphDB):
 
         # Extract embedding
         embedding = metadata.pop("embedding", None)
-        created_at = metadata.pop("created_at", datetime.utcnow().isoformat())
-        updated_at = metadata.pop("updated_at", datetime.utcnow().isoformat())
+        created_at = metadata.pop("created_at", utc_now_iso())
+        updated_at = metadata.pop("updated_at", utc_now_iso())
 
         # Serialize sources if present
         if metadata.get("sources"):
@@ -327,7 +327,7 @@ class PostgresGraphDB(BaseGraphDB):
         embedding = fields.pop("embedding", None)
         memory = fields.pop("memory", current.get("memory", ""))
         props.update(fields)
-        props["updated_at"] = datetime.utcnow().isoformat()
+        props["updated_at"] = utc_now_iso()
 
         conn = self._get_conn()
         try:

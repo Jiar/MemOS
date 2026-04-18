@@ -14,6 +14,7 @@ from memos.templates.tree_reorganize_prompts import (
     MEMORY_RELATION_DETECTOR_PROMPT,
     MEMORY_RELATION_RESOLVER_PROMPT,
 )
+from memos.utils import utc_now_iso
 
 
 logger = get_logger(__name__)
@@ -201,7 +202,7 @@ class NodeHandler:
             "sources": (metadata_1["sources"] or []) + (metadata_2["sources"] or []),
             "embedding": self.embedder.embed([memory])[0],
             "update_at": datetime.now().isoformat(),
-            "created_at": datetime.now().isoformat(),
+            "created_at": utc_now_iso(),
         }
         for key in metadata_1:
             if key in merged_metadata:

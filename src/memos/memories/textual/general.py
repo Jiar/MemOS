@@ -1,7 +1,6 @@
 import json
 import os
 
-from datetime import datetime
 from typing import Any
 
 from tenacity import retry, retry_if_exception_type, stop_after_attempt
@@ -14,6 +13,7 @@ from memos.memories.textual.base import BaseTextMemory
 from memos.memories.textual.item import TextualMemoryItem
 from memos.templates.mem_reader_prompts import SIMPLE_STRUCT_MEM_READER_PROMPT
 from memos.types import MessageList
+from memos.utils import utc_now_iso
 from memos.vec_dbs.factory import QdrantVecDB, VecDBFactory
 from memos.vec_dbs.item import VecDBItem
 
@@ -70,7 +70,7 @@ class GeneralTextMemory(BaseTextMemory):
                     "key": memory_dict["key"],
                     "source": "conversation",
                     "tags": memory_dict["tags"],
-                    "updated_at": datetime.now().isoformat(),
+                    "updated_at": utc_now_iso(),
                 },
             )
             for memory_dict in response_json["memory list"]

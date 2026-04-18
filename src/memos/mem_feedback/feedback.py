@@ -241,9 +241,7 @@ class MemFeedback(BaseMemFeedback):
         if to_add_memory.metadata.memory_type == "PreferenceMemory":
             to_add_memory.metadata.preference = new_memory_item.memory
 
-        to_add_memory.metadata.created_at = to_add_memory.metadata.updated_at = (
-            datetime.now().isoformat()
-        )
+        to_add_memory.metadata.created_at = to_add_memory.metadata.updated_at = utc_now_iso()
         to_add_memory.metadata.background = new_memory_item.metadata.background
 
         added_ids = self._retry_db_operation(

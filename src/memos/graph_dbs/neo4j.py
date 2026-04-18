@@ -1,13 +1,13 @@
 import json
 import time
 
-from datetime import datetime
 from typing import Any, Literal
 
 from memos.configs.graph_db import Neo4jGraphDBConfig
 from memos.dependency import require_python_package
 from memos.graph_dbs.base import BaseGraphDB
 from memos.log import get_logger
+from memos.utils import utc_now_iso
 
 
 logger = get_logger(__name__)
@@ -27,7 +27,7 @@ def _prepare_node_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
     - Fill `created_at` and `updated_at` if missing (in ISO 8601 format).
     - Convert embedding to list of float if present.
     """
-    now = datetime.utcnow().isoformat()
+    now = utc_now_iso()
 
     # Fill timestamps if missing
     metadata.setdefault("created_at", now)
@@ -2149,7 +2149,7 @@ class Neo4jGraphDB(BaseGraphDB):
                     logger.info(f"[delete_node_by_mem_cube_id] Hard deleted {deleted_count} nodes")
                     return deleted_count
                 else:
-                    current_time = datetime.utcnow().isoformat()
+                    current_time = utc_now_iso()
 
                     query = """
                         MATCH (n:Memory)

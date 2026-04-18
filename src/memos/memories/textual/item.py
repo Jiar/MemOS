@@ -4,10 +4,10 @@ import json
 import logging
 import uuid
 
-from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from memos.utils import utc_now_iso
 
 
 ALLOWED_ROLES = {"user", "assistant", "system"}
@@ -78,7 +78,7 @@ class ArchivedTextualMemory(BaseModel):
         description="Link to a memory node with status='archived', storing full original information, including sources and embedding.",
     )
     created_at: str | None = Field(
-        default_factory=lambda: datetime.now().isoformat(),
+        default_factory=utc_now_iso,
         description="The time the memory was created.",
     )
 
@@ -139,7 +139,7 @@ class TextualMemoryMetadata(BaseModel):
         default=None, description="e.g., 'private', 'public', 'session'"
     )
     updated_at: str | None = Field(
-        default_factory=lambda: datetime.now().isoformat(),
+        default_factory=utc_now_iso,
         description="The timestamp of the last modification to the memory. Useful for tracking memory freshness or change history. Format: ISO 8601.",
     )
     info: dict | None = Field(
@@ -182,7 +182,7 @@ class TreeNodeTextualMemoryMetadata(TextualMemoryMetadata):
         description="The vector embedding of the memory content, used for semantic search or clustering.",
     )
     created_at: str | None = Field(
-        default_factory=lambda: datetime.now().isoformat(),
+        default_factory=utc_now_iso,
         description="The timestamp of the first creation to the memory. Useful "
         "for tracking memory initialization. Format: ISO 8601.",
     )

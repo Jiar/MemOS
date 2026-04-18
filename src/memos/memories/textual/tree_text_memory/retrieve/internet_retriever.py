@@ -2,8 +2,6 @@
 
 import uuid
 
-from datetime import datetime
-
 import requests
 
 from memos.embedders.factory import OllamaEmbedder
@@ -12,6 +10,7 @@ from memos.memories.textual.item import (
     TextualMemoryItem,
     TreeNodeTextualMemoryMetadata,
 )
+from memos.utils import utc_now_iso
 
 
 class GoogleCustomSearchAPI:
@@ -178,7 +177,7 @@ class InternetGoogleRetriever:
                 key=title,
                 sources=[SourceMessage(type="web", url=link)] if link else [],
                 embedding=self.embedder.embed([memory_content])[0],  # Can add embedding later
-                created_at=datetime.now().isoformat(),
+                created_at=utc_now_iso(),
                 usage=[],
                 background=f"Internet search result from {display_link}",
             )
